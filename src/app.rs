@@ -515,6 +515,14 @@ impl NotepadApp {
             Command::NewTab => {
                 self.tabs.new_untitled();
             }
+            Command::NewWindow => {
+                // 새 창이 지금 설정(글꼴·테마·창 위치)으로 뜨도록 먼저 저장한다.
+                self.save_settings_now();
+                if let Err(e) = crate::new_window::spawn() {
+                    log::warn!("새 창 실행 실패: {e}");
+                    self.show_notice(ctx, format!("새 창을 열지 못했습니다: {e}"));
+                }
+            }
             Command::OpenFile => self.open_with_dialog(ctx),
             Command::OpenRecent(index) => self.open_recent(ctx, index),
             Command::ClearRecentFiles => self.settings.recent_files.clear(),

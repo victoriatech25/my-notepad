@@ -40,6 +40,7 @@ const SECTIONS: &[(&str, &[Command])] = &[
         "파일",
         &[
             Command::NewTab,
+            Command::NewWindow,
             Command::OpenFile,
             Command::Save,
             Command::SaveAs,
