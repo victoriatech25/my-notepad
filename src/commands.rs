@@ -134,6 +134,8 @@ impl ThemeMode {
 pub enum Command {
     // ── 파일 (File) ──
     NewTab,
+    /// 새 창(새 프로세스)을 띄운다 (P6-K)
+    NewWindow,
     OpenFile,
     OpenFolder,
     OpenRecent(usize),
@@ -215,6 +217,7 @@ impl Command {
     pub fn label(self) -> String {
         match self {
             Self::NewTab => "새 탭".to_owned(),
+            Self::NewWindow => "새 창".to_owned(),
             Self::OpenFile => "열기".to_owned(),
             Self::OpenFolder => "폴더 열기".to_owned(),
             Self::OpenRecent(i) => format!("최근 파일 열기 (#{})", i + 1),
@@ -328,9 +331,10 @@ impl Keymap {
             command,
         };
 
-        let mut bindings = Vec::with_capacity(36);
+        let mut bindings = Vec::with_capacity(37);
 
-        // 1. 파일: Shift 조합(SaveAs, CloseAllTabs)을 기본 조합(Save, CloseTab)보다 먼저 배치
+        // 1. 파일: Shift 조합(NewWindow, SaveAs, CloseAllTabs)을 기본 조합(NewTab, Save, CloseTab)보다 먼저 배치
+        bindings.push(b(cmd | shift, Key::N, Command::NewWindow));
         bindings.push(b(cmd, Key::N, Command::NewTab));
         bindings.push(b(cmd, Key::O, Command::OpenFile));
         bindings.push(b(cmd | shift, Key::S, Command::SaveAs));
@@ -761,6 +765,7 @@ mod tests {
 
         let expected = [
             (s(cmd, Key::N), Command::NewTab),
+            (s(cmd | shift, Key::N), Command::NewWindow),
             (s(cmd, Key::O), Command::OpenFile),
             (s(cmd, Key::S), Command::Save),
             (s(cmd | shift, Key::S), Command::SaveAs),
@@ -827,6 +832,7 @@ mod tests {
 
         let expected = [
             (s(cmd, Key::N), Command::NewTab),
+            (s(cmd | shift, Key::N), Command::NewWindow),
             (s(cmd, Key::O), Command::OpenFile),
             (s(cmd, Key::S), Command::Save),
             (s(cmd | shift, Key::S), Command::SaveAs),
@@ -1030,7 +1036,7 @@ mod tests {
         let windows = Keymap::for_os(false);
         for shortcut in [
             s(cmd | shift, Key::Z), // 실행 취소(Ctrl+Z)로 실행되면 안 됨
-            s(cmd | shift, Key::N),
+            s(cmd | shift, Key::O),
             s(cmd | shift, Key::F),
             s(cmd | alt, Key::Num7), // AltGr+7 (`{`, 독일어 배열)
             s(cmd | alt, Key::S),
@@ -1048,7 +1054,7 @@ mod tests {
         for shortcut in [
             s(cmd | ctrl, Key::Z), // macOS: 추가로 눌린 Ctrl도 거부
             s(cmd | ctrl, Key::F),
-            s(cmd | shift, Key::N),
+            s(cmd | shift, Key::O),
             s(cmd | alt, Key::S),
             s(cmd, Key::Tab), // Ctrl+Tab만 다음 탭
         ] {

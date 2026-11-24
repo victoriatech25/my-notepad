@@ -10,6 +10,7 @@ pub mod config;
 pub mod core;
 pub mod fonts;
 pub mod logging;
+pub mod new_window;
 pub mod single_instance;
 pub mod tabs;
 pub mod ui;

@@ -162,6 +162,7 @@ fn file_menu(
     triggered: &mut Option<Command>,
 ) {
     menu_item(ui, ctx, keymap, "새 탭", Command::NewTab, triggered);
+    menu_item(ui, ctx, keymap, "새 창", Command::NewWindow, triggered);
     menu_item(ui, ctx, keymap, "열기…", Command::OpenFile, triggered);
     menu_item(
         ui,
